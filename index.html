@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CzatPL</title>
+<style>
+:root {
+  --accent: #10a37f;
+  --bg: #ffffff;
+  --panel: #f7f7f8;
+  --text: #222;
+  --muted: #888;
+  --border: #e5e5e5;
+  --user: #f1f1f1;
+}
+body.dark {
+  --bg: #212121;
+  --panel: #171717;
+  --text: #eee;
+  --muted: #999;
+  --border: #383838;
+  --user: #303030;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  height: 100dvh;
+  overflow: hidden;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.app { display: flex; height: 100dvh; }
+.sidebar {
+  width: 265px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.brand {
+  font-size: 23px;
+  font-weight: bold;
+  padding: 10px 8px 22px;
+}
+.brand span { color: var(--accent); }
+.new-chat, .nav-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 9px;
+  padding: 12px;
+  text-align: left;
+  width: 100%;
+  margin-bottom: 9px;
+}
+.new-chat:hover, .nav-btn:hover { background: var(--user); }
+.section-title {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 18px 8px 8px;
+}
+.history {
+  flex: 1;
+  overflow-y: auto;
+}
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+.history-item:hover, .history-item.active { background: var(--user); }
+.history-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.star { color: #e5ad35; }
+.profile {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.avatar {
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  height: 58px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+.topbar button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 19px;
+}
+.top-title { font-weight: bold; }
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 18px;
+}
+.welcome {
+  text-align: center;
+  margin: 12vh auto 35px;
+  max-width: 600px;
+}
+.welcome h1 { font-size: 34px; margin-bottom: 10px; }
+.welcome h1 span { color: var(--accent); }
+.welcome p { color: var(--muted); }
+.message {
+  max-width: 760px;
+  margin: 0 auto 22px;
+  display: flex;
+  gap: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.message .avatar { flex-shrink: 0; }
+.message-content { padding: 7px 0; min-width: 0; }
+.message.user-message {
+  background: var(--user);
+  padding: 12px 16px;
+  border-radius: 15px;
+}
+.composer-wrap { padding: 12px 18px 20px; }
+.composer {
+  max-width: 760px;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 9px 10px;
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  background: var(--bg);
+}
+.composer textarea {
+  flex: 1;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 9px;
+  max-height: 150px;
+  min-height: 38px;
+}
+.send {
+  border: 0;
+  background: var(--accent);
+  color: white;
+  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  font-size: 19px;
+}
+.note {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 10px;
+}
+.settings {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  z-index: 5;
+}
+.settings.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 430px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+}
+.modal h2 { margin-top: 0; }
+.modal label {
+  display: block;
+  margin: 18px 0 7px;
+  font-size: 14px;
+}
+.modal select, .modal input {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 8px;
+}
+.modal button {
+  margin-top: 18px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--accent);
+  color: white;
+}
+.mobile-menu { display: none; }
+@media(max-width:650px) {
+  .sidebar {
+    position: fixed;
+    z-index: 4;
+    top: 0; bottom: 0; left: 0;
+    transform: translateX(-100%);
+    transition: transform .2s;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .mobile-menu { display: inline-block; }
+  .welcome h1 { font-size: 27px; }
+  .messages { padding: 15px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">Czat<span>PL</span></div>
+  <button class="new-chat" onclick="newChat()">＋ Nowy czat</button>
+  <button class="nav-btn" onclick="showFavorites()">★ Ulubione</button>
+  <div class="section-title">TWOJE ROZMOWY</div>
+  <div class="history" id="history"></div>
+  <div class="profile">
+    <div class="avatar">U</div>
+    <div style="flex:1">Użytkownik</div>
+    <button onclick="openSettings()" style="background:none;border:0;color:var(--text)">⚙</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+      <span class="top-title">CzatPL</span>
+    </div>
+    <button onclick="openSettings()">⚙</button>
+  </header>
+
+  <div class="messages" id="messages">
+    <div class="welcome" id="welcome">
+      <h1>W czym mogę Ci <span>pomóc?</span></h1>
+      <p>Witaj w CzatPL. Rozpocznij swoją pierwszą rozmowę!</p>
+    </div>
+  </div>
+
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea id="input" placeholder="Napisz wiadomość..." rows="1"
+        onkeydown="handleKey(event)"></textarea>
+      <button class="send" onclick="sendMessage()">↑</button>
+    </div>
+    <div class="note">CzatPL może się mylić. Sprawdzaj ważne informacje.</div>
+  </div>
+</main>
+</div>
+
+<div class="settings" id="settings" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2>Ustawienia</h2>
+    <label>Motyw</label>
+    <select id="theme" onchange="saveSettings()">
+      <option value="light">Jasny</option>
+      <option value="dark">Ciemny</option>
+    </select>
+    <label>Kolor przewodni</label>
+    <select id="color" onchange="saveSettings()">
+      <option value="#10a37f">Zielony</option>
+      <option value="#3478db">Niebieski</option>
+      <option value="#9259d6">Fioletowy</option>
+      <option value="#e47736">Pomarańczowy</option>
+      <option value="#df527c">Różowy</option>
+    </select>
+    <label>Styl odpowiedzi AI</label>
+    <select id="style" onchange="saveSettings()">
+      <option>Naturalny</option>
+      <option>Profesjonalny</option>
+      <option>Krótki i konkretny</option>
+      <option>Szczegółowy</option>
+      <option>Przyjacielski</option>
+    </select>
+    <button onclick="closeSettings()">Zapisz i zamknij</button>
+  </div>
+</div>
+
+<script>
+let chats = JSON.parse(localStorage.getItem("czatpl_chats") || "[]");
+let current = null;
+let favoritesOnly = false;
+
+function saveChats() {
+  localStorage.setItem("czatpl_chats", JSON.stringify(chats));
+}
+
+function newChat() {
+  current = Date.now().toString();
+  chats.unshift({id:current, title:"Nowa rozmowa", messages:[], favorite:false});
+  favoritesOnly = false;
+  saveChats();
+  render();
+  document.getElementById("input").focus();
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+function selectChat(id) {
+  current = id;
+  favoritesOnly = false;
+  render();
+}
+
+function render() {
+  const history = document.getElementById("history");
+  history.innerHTML = "";
+  chats.filter(c => !favoritesOnly || c.favorite).forEach(c => {
+    const item = document.createElement("div");
+    item.className = "history-item" + (c.id===current ? " active" : "");
+    const name = document.createElement("span");
+    name.className = "history-name";
+    name.textContent = c.title;
+    name.onclick = () => selectChat(c.id);
+    const star = document.createElement("span");
+    star.className = "star";
+    star.textContent = c.favorite ? "★" : "☆";
+    star.onclick = () => { c.favorite=!c.favorite; saveChats(); render(); };
+    item.append(name,star);
+    history.append(item);
+  });
+
+  const area = document.getElementById("messages");
+  area.innerHTML = "";
+  const chat = chats.find(c=>c.id===current);
+  if (!chat || !chat.messages.length) {
+    const welcome = document.createElement("div");
+    welcome.className = "welcome";
+    welcome.innerHTML = '<h1>W czym mogę Ci <span>pomóc?</span></h1><p>Witaj w CzatPL. Rozpocznij swoją pierwszą rozmowę!</p>';
+    area.append(welcome);
+  } else {
+    chat.messages.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "message" + (m.role==="user" ? " user-message" : "");
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = m.role==="user" ? "U" : "C";
+      const content = document.createElement("div");
+      content.className = "message-content";
+      content.textContent = m.text;
+      row.append(avatar,content);
+      area.append(row);
+    });
+  }
+  area.scrollTop = area.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if (!text) return;
+  if (!current) newChat();
+  const chat = chats.find(c=>c.id===current);
+  chat.messages.push({role:"user",text});
+  if (chat.title==="Nowa rozmowa") chat.title=text.slice(0, thirty=32);
+  input.value="";
+  saveChats();
+  render();
+  // Tymczasowa odpowiedź demonstracyjna. Prawdziwe AI dodamy później.
+  setTimeout(()=>{
+    chat.messages.push({
+      role:"assistant",
+      text:"To jest demonstracyjna wersja CzatPL. Interfejs już działa, ale prawdziwy model AI podłączymy w kolejnym etapie!"
+    });
+    saveChats();
+    render();
+  },500);
+}
+
+function handleKey(e) {
+  if(e.key==="Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function showFavorites() {
+  favoritesOnly=true;
+  render();
+}
+
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function openSettings() {
+  document.getElementById("settings").classList.add("open");
+}
+function closeSettings() {
+  document.getElementById("settings").classList.remove("open");
+}
+function saveSettings() {
+  const theme=document.getElementById("theme").value;
+  const color=document.getElementById("color").value;
+  localStorage.setItem("czatpl_theme",theme);
+  localStorage.setItem("czatpl_color",color);
+  localStorage.setItem("czatpl_style",document.getElementById("style").value);
+  applySettings();
+}
+function applySettings() {
+  document.body.classList.toggle("dark",localStorage.getItem("czatpl_theme")==="dark");
+  document.documentElement.style.setProperty("--accent",localStorage.getItem("czatpl_color")||"#10a37f");
+  document.getElementById("theme").value=localStorage.getItem("czatpl_theme")||"light";
+  document.getElementById("color").value=localStorage.getItem("czatpl_color")||"#10a37f";
+  document.getElementById("style").value=localStorage.getItem("czatpl_style")||"Naturalny";
+}
+applySettings();
+if(chats.length) current=chats[0].id;
+render();
+</script>
+</body>
+</html>
